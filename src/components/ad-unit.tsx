@@ -32,6 +32,18 @@ export function AdUnit({
     ...style
   };
 
+  const [refreshKey, setRefreshKey] = React.useState(0);
+
+  useEffect(() => {
+    // If the user stays for 8+ seconds, trigger a refresh by resetting the internal state
+    const refreshTimer = setTimeout(() => {
+      initialized.current = false;
+      setRefreshKey(prev => prev + 1);
+    }, 8000);
+
+    return () => clearTimeout(refreshTimer);
+  }, [slot, refreshKey]);
+
   useEffect(() => {
     // Prevent double initialization
     if (initialized.current) return;
@@ -66,6 +78,7 @@ export function AdUnit({
   return (
     <div className={`ad-container my-8 mx-auto flex justify-center w-full clear-both ${className}`} style={{ minHeight: defaultStyles.minHeight }}>
       <ins
+        key={refreshKey}
         ref={adRef}
         className="adsbygoogle"
         style={defaultStyles}

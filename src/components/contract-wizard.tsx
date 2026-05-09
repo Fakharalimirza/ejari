@@ -32,9 +32,10 @@ import { FileText, ChevronLeft, ChevronRight, Download, RefreshCw, Edit } from "
 interface ContractWizardProps {
   isOpen: boolean;
   onClose: () => void;
+  onAction?: () => void;
 }
 
-export function ContractWizard({ isOpen, onClose }: ContractWizardProps) {
+export function ContractWizard({ isOpen, onClose, onAction }: ContractWizardProps) {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState<ContractFormData>(initialFormData);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -56,6 +57,10 @@ export function ContractWizard({ isOpen, onClose }: ContractWizardProps) {
       errors.forEach((err) => toast.error(err));
       return;
     }
+    
+    // Trigger ad according to user request "after every next show ad"
+    if (onAction) onAction();
+    
     setStep((prev) => prev + 1);
   };
 
@@ -64,8 +69,11 @@ export function ContractWizard({ isOpen, onClose }: ContractWizardProps) {
   };
 
   const handleGenerate = async () => {
+    // Show ad before generation starts
+    if (onAction) onAction();
+    
     setIsGenerating(true);
-    toast.info("Starting generation...");
+    toast.info("Preparing your document...");
     
     // Give UI a chance to render the loading state
     await new Promise(resolve => setTimeout(resolve, 300));
@@ -200,6 +208,9 @@ export function ContractWizard({ isOpen, onClose }: ContractWizardProps) {
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-6 min-h-0">
+          {!isComplete && (
+            <AdUnit slot="1742417619" format="horizontal" className="my-2" style={{ minHeight: '90px' }} />
+          )}
           {isComplete ? (
             <div className="py-12 text-center space-y-6">
               <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center mx-auto">

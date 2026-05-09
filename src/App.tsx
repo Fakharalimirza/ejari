@@ -15,7 +15,15 @@ import { HowItWorks, PrivacyPolicy, TermsOfService, FAQ, Support } from "./compo
 import { motion, AnimatePresence } from "motion/react";
 import { ThemeProvider, useTheme } from "next-themes";
 import { SEO } from "./components/seo";
+import { InterstitialAd } from "./components/interstitial-ad";
 import { EjariOnlinePage, EjariRegistrationPage, UnifiedContractPage, EjariRenewalPage, EjariCancellationPage, EjariFeesPage, EjariDocumentsPage, EjariCertificateDownloadPage, EjariArabicGuidePage } from "./pages/seo-pages";
+
+// Global ad trigger state
+export const useAdTrigger = () => {
+  const [showInterstitial, setShowInterstitial] = useState(false);
+  const triggerAd = () => setShowInterstitial(true);
+  return { showInterstitial, setShowInterstitial, triggerAd };
+};
 
 // Helper to scroll to top on navigation
 function ScrollToTop() {
@@ -128,7 +136,7 @@ const ThemeToggle = () => {
   );
 };
 
-function AppLayout({ children, isWizardOpen, setIsWizardOpen }: any) {
+function AppLayout({ children, isWizardOpen, setIsWizardOpen, showInterstitial, setShowInterstitial }: any) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navLinks = [
@@ -194,7 +202,7 @@ function AppLayout({ children, isWizardOpen, setIsWizardOpen }: any) {
               </div>
               <div className="pt-6 border-t space-y-4">
                 <div className="flex items-center justify-between text-sm">Theme <ThemeToggle /></div>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={() => { setIsWizardOpen(true); setIsMobileMenuOpen(false); }}>New contract</Button>
+                <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={() => { setIsWizardOpen(true); setIsMobileMenuOpen(false); setShowInterstitial(true); }}>New contract</Button>
               </div>
             </motion.div>
           </div>
@@ -228,7 +236,18 @@ function AppLayout({ children, isWizardOpen, setIsWizardOpen }: any) {
         </div>
       </footer>
 
-      <ContractWizard isOpen={isWizardOpen} onClose={() => setIsWizardOpen(false)} />
+      <ContractWizard 
+        isOpen={isWizardOpen} 
+        onClose={() => setIsWizardOpen(false)} 
+        onAction={() => setShowInterstitial(true)}
+      />
+      
+      {/* Sticky Anchor Ad */}
+      <div className="fixed bottom-0 left-0 right-0 z-[60] bg-white/90 dark:bg-slate-950/90 border-t border-slate-200 dark:border-slate-800 backdrop-blur-sm shadow-2xl flex justify-center py-1">
+        <AdUnit slot="1742417619" className="my-0 w-full max-w-lg" responsive={false} style={{ height: '90px' }} format="horizontal" />
+      </div>
+
+      <InterstitialAd isOpen={showInterstitial} onClose={() => setShowInterstitial(false)} />
     </div>
   );
 }
@@ -278,6 +297,7 @@ function HomePageContent({ openWizard }: { openWizard: () => void }) {
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [showInterstitial, setShowInterstitial] = useState(false);
 
   return (
     <HelmetProvider>
@@ -287,9 +307,9 @@ export default function App() {
           <AnimatePresence>
             {isLoading && <SplashScreen onComplete={() => setIsLoading(false)} />}
           </AnimatePresence>
-          <AppLayout isWizardOpen={isWizardOpen} setIsWizardOpen={setIsWizardOpen}>
+          <AppLayout isWizardOpen={isWizardOpen} setIsWizardOpen={setIsWizardOpen} setShowInterstitial={setShowInterstitial} showInterstitial={showInterstitial}>
             <Routes>
-              <Route path="/" element={<HomePageContent openWizard={() => setIsWizardOpen(true)} />} />
+              <Route path="/" element={<HomePageContent openWizard={() => { setIsWizardOpen(true); setShowInterstitial(true); }} />} />
               <Route path="/how-it-works" element={<div className="container py-20"><HowItWorks onBack={() => {}} onNavigate={() => {}} /></div>} />
               <Route path="/faq" element={<div className="container py-20"><FAQ onBack={() => {}} onNavigate={() => {}} /></div>} />
               <Route path="/support" element={<div className="container py-20"><Support onBack={() => {}} onNavigate={() => {}} /></div>} />
